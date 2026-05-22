@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - Grade Prediction System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2 page-title">
+            <i class="fas fa-chart-bar"></i> Analytics & Insights
+        </h1>
+        <p class="text-muted-computer">Comprehensive performance analytics and statistics</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--indigo">
+            <i class="fas fa-users icon-2rem"></i>
+            <h6 class="mt-2">Total Students</h6>
+            <div class="value">{{ stats.total_students }}</div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--green">
+            <i class="fas fa-calendar-check icon-2rem"></i>
+            <h6 class="mt-2">Last 7 Days</h6>
+            <div class="value">{{ stats.students_last_7_days }}</div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--amber">
+            <i class="fas fa-calendar icon-2rem"></i>
+            <h6 class="mt-2">Last 30 Days</h6>
+            <div class="value">{{ stats.students_last_30_days }}</div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--red">
+            <i class="fas fa-chart-line icon-2rem"></i>
+            <h6 class="mt-2">Avg Grade</h6>
+            <div class="value">{{ stats.avg_predicted_grade|floatformat:1 }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Metrics -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-tachometer-alt"></i> Average Scores
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="metric-label">Attendance</div>
+                        <div class="metric-value metric-value--blue">
+                            {{ stats.avg_attendance|floatformat:1|default:"--" }}%
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="metric-label">Quiz Average</div>
+                        <div class="metric-value metric-value--green">
+                            {{ stats.avg_quiz|floatformat:1|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric-label">Assignment Average</div>
+                        <div class="metric-value metric-value--amber">
+                            {{ stats.avg_assignment|floatformat:1|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric-label">Midterm Average</div>
+                        <div class="metric-value metric-value--red">
+                            {{ stats.avg_midterm|floatformat:1|default:"--" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> Performance Distribution
+            </div>
+            <div class="card-body">
+                {% for status, data in performance_dist.items %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>{{ status }}</strong>
+                            <span class="badge badge-{{ status|lower|cut:' '|cut:'-' }}">{{ data.percentage }}%</span>
+                        </div>
+                        <div class="progress progress-25">
+                            <div class="progress-bar progress-bar-gradient-primary" role="progressbar" data-width="{{ data.percentage }}" aria-valuenow="{{ data.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                <span class="text-white fw-semibold">{{ data.count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> Score Distribution
+            </div>
+            <div class="card-body">
+                <canvas id="scoreDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> Performance Breakdown
+            </div>
+            <div class="card-body">
+                <canvas id="performanceBreakdownChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Export -->
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-download"></i> Export Data
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Download all student records and predictions for further analysis.</p>
+                <a href="{% url 'export_students' %}" class="btn btn-primary">
+                    <i class="fas fa-file-csv"></i> Export as CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ stats|json_script:"stats_data" }}
+{{ performance_dist|json_script:"performance_dist_data" }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Parse JSON data passed from template
+    const stats = JSON.parse(document.getElementById('stats_data').textContent || '{}');
+    const perfDist = JSON.parse(document.getElementById('performance_dist_data').textContent || '{}');
+
+    document.querySelectorAll('.progress-bar[data-width]').forEach((el) => {
+        const width = Number(el.getAttribute('data-width')) || 0;
+        el.style.width = `${width}%`;
+    });
+
+    // Score Distribution Chart
+    const ctx1 = document.getElementById('scoreDistributionChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: ['Attendance', 'Quiz Avg', 'Assignment Avg', 'Midterm Avg'],
+            datasets: [{
+                label: 'Average Scores',
+                data: [
+                    Number(stats.avg_attendance) || 0,
+                    Number(stats.avg_quiz) || 0,
+                    Number(stats.avg_assignment) || 0,
+                    Number(stats.avg_midterm) || 0
+                ],
+                backgroundColor: [
+                    '#3b82f6',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444'
+                ],
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+
+    // Performance Breakdown Chart
+    const ctx2 = document.getElementById('performanceBreakdownChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(perfDist || {}),
+            datasets: [{
+                data: Object.values(perfDist || {}).map(d => Number(d.count) || 0),
+                backgroundColor: [
+                    '#10b981',
+                    '#3b82f6',
+                    '#f59e0b',
+                    '#ef4444'
+                ],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+

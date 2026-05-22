@@ -1,0 +1,30 @@
+Grade Prediction Model Information
+==================================================
+
+Best Model: linear_regression
+
+Model Scores:
+
+linear_regression:
+  train_score: 0.9671
+  test_score: 0.9817
+  mse: 3.2897
+  rmse: 1.8138
+  mae: 1.4746
+  r2: 0.9817
+
+random_forest:
+  train_score: 0.9839
+  test_score: 0.9433
+  mse: 10.1665
+  rmse: 3.1885
+  mae: 2.6712
+  r2: 0.9433
+
+decision_tree:
+  train_score: 1.0000
+  test_score: 0.8603
+  mse: 25.0613
+  rmse: 5.0061
+  mae: 3.9070
+  r2: 0.8603

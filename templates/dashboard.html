@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Dashboard - Grade Prediction System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2 page-title">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </h1>
+        <p class="text-muted-custom">Welcome back, {{ user.first_name|default:user.username }}! Here's your overview.</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--indigo">
+            <i class="fas fa-users icon-2rem"></i>
+            <h6 class="mt-2">Total Students</h6>
+            <div class="value">{{ total_students }}</div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--green">
+            <i class="fas fa-chart-bar icon-2rem"></i>
+            <h6 class="mt-2">Average Grade</h6>
+            <div class="value">{{ average_predicted_grade|floatformat:1 }}/100</div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--amber">
+            <i class="fas fa-star icon-2rem"></i>
+            <h6 class="mt-2">Model Accuracy</h6>
+            <div class="value">92%+</div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="stat-card stat-card--red">
+            <i class="fas fa-history icon-2rem"></i>
+            <h6 class="mt-2">Predictions</h6>
+            <div class="value">{{ recent_predictions|length }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> Performance Distribution
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-list"></i> Performance Summary
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="summary-label text-success">Excellent (90-100)</div>
+                        <div class="summary-value text-success">
+                            {{ performance_counts.Excellent }}
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="summary-label text-primary">Good (80-89)</div>
+                        <div class="summary-value text-primary">
+                            {{ performance_counts.Good }}
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="summary-label text-warning">Fair (70-79)</div>
+                        <div class="summary-value text-warning">
+                            {{ performance_counts.Fair }}
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="summary-label text-danger">Needs Improvement (&lt;70)</div>
+                        <div class="summary-value text-danger">
+                            {{ performance_counts|get_item:"Needs Improvement" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Data Row -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-history"></i> Recent Predictions
+            </div>
+            <div class="card-body p-0">
+                {% if recent_predictions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Grade</th>
+                                    <th>Model</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prediction in recent_predictions|slice:":5" %}
+                                    <tr>
+                                        <td>{{ prediction.student.student_name }}</td>
+                                        <td>
+                                            <span class="badge badge-primary">
+                                                {{ prediction.predicted_grade|floatformat:1 }}
+                                            </span>
+                                        </td>
+                                        <td>{{ prediction.model_used }}</td>
+                                        <td>{{ prediction.predicted_at|date:"M d, H:i" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted-custom p-4 mb-0">
+                        <i class="fas fa-info-circle"></i> No predictions yet
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-users"></i> Recent Students
+            </div>
+            <div class="card-body p-0">
+                {% if recent_students %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Predicted Grade</th>
+                                    <th>Status</th>
+                                    <th>Added</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in recent_students %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'student_detail' student.id %}" class="text-decoration-none link-primary-600">
+                                                {{ student.student_name }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            {% if student.predicted_final_grade %}
+                                                {{ student.predicted_final_grade|floatformat:1 }}
+                                            {% else %}
+                                                <span class="text-muted-custom">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if student.performance_status == 'Excellent' %}
+                                                <span class="badge badge-success">{{ student.performance_status }}</span>
+                                            {% elif student.performance_status == 'Good' %}
+                                                <span class="badge badge-primary">{{ student.performance_status }}</span>
+                                            {% elif student.performance_status == 'Fair' %}
+                                                <span class="badge badge-warning">{{ student.performance_status }}</span>
+                                            {% else %}
+                                                <span class="badge badge-danger">{{ student.performance_status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ student.created_at|date:"M d" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted-custom p-4 mb-0">
+                        <i class="fas fa-info-circle"></i> No students added yet
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'add_student' %}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add Student
+                    </a>
+                    <a href="{% url 'predict' %}" class="btn btn-primary">
+                        <i class="fas fa-magic"></i> Make Prediction
+                    </a>
+                    <a href="{% url 'student_list' %}" class="btn btn-primary">
+                        <i class="fas fa-users"></i> View Students
+                    </a>
+                    <a href="{% url 'analytics' %}" class="btn btn-primary">
+                        <i class="fas fa-chart-bar"></i> View Analytics
+                    </a>
+                    <a href="{% url 'export_students' %}" class="btn btn-primary">
+                        <i class="fas fa-download"></i> Export Data
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ performance_counts|json_script:"performance_counts_data" }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Performance Distribution Chart
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    const performanceData = JSON.parse(document.getElementById('performance_counts_data').textContent || '{}');
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(performanceData),
+            datasets: [{
+                data: Object.values(performanceData),
+                backgroundColor: [
+                    '#10b981',
+                    '#3b82f6',
+                    '#f59e0b',
+                    '#ef4444'
+                ],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

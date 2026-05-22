@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}Make Prediction - Grade Prediction System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2 page-title">
+            <i class="fas fa-magic"></i> Make Prediction
+        </h1>
+        <p class="text-muted-custom">Quick prediction without saving to database</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-file-invoice"></i> Enter Student Scores
+            </div>
+            <div class="card-body">
+                <form method="POST" id="predictionForm">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.student_name.id_for_label }}" class="form-label">
+                            Student Name <span class="text-danger">*</span>
+                        </label>
+                        {{ form.student_name }}
+                        {% if form.student_name.errors %}
+                            <small class="text-danger d-block mt-1">{{ form.student_name.errors }}</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="divider"></div>
+                    
+                    <h5 class="mb-3"><i class="fas fa-chart-line"></i> Academic Scores</h5>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.attendance.id_for_label }}" class="form-label">
+                            Attendance Percentage <span class="text-danger">*</span>
+                        </label>
+                        {{ form.attendance }}
+                        {% if form.attendance.errors %}
+                            <small class="text-danger d-block mt-1">{{ form.attendance.errors }}</small>
+                        {% endif %}
+                        <div class="progress mt-2 progress-25">
+                            <div id="attendanceProgressBar" class="progress-bar progress-bar-gradient-blue">
+                                <span id="attendanceValue">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.quiz_score.id_for_label }}" class="form-label">
+                            Average Quiz Score <span class="text-danger">*</span>
+                        </label>
+                        {{ form.quiz_score }}
+                        {% if form.quiz_score.errors %}
+                            <small class="text-danger d-block mt-1">{{ form.quiz_score.errors }}</small>
+                        {% endif %}
+                        <div class="progress mt-2 progress-25">
+                            <div id="quizProgressBar" class="progress-bar progress-bar-gradient-green">
+                                <span id="quizValue">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.assignment_score.id_for_label }}" class="form-label">
+                            Average Assignment Score <span class="text-danger">*</span>
+                        </label>
+                        {{ form.assignment_score }}
+                        {% if form.assignment_score.errors %}
+                            <small class="text-danger d-block mt-1">{{ form.assignment_score.errors }}</small>
+                        {% endif %}
+                        <div class="progress mt-2 progress-25">
+                            <div id="assignmentProgressBar" class="progress-bar progress-bar-gradient-amber">
+                                <span id="assignmentValue">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.midterm_exam.id_for_label }}" class="form-label">
+                            Midterm Exam Score <span class="text-danger">*</span>
+                        </label>
+                        {{ form.midterm_exam }}
+                        {% if form.midterm_exam.errors %}
+                            <small class="text-danger d-block mt-1">{{ form.midterm_exam.errors }}</small>
+                        {% endif %}
+                        <div class="progress mt-2 progress-25">
+                            <div id="midtermProgressBar" class="progress-bar progress-bar-gradient-red">
+                                <span id="midtermValue">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="divider"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-magic"></i> Generate Prediction
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Prediction Result -->
+    <div class="col-lg-6">
+        {% if prediction_result %}
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="prediction-header">
+                        <h4 class="mb-2">{{ prediction_result.student_name }}</h4>
+                        <p class="mb-0 opacity-90">Prediction Result</p>
+                    </div>
+                    
+                    <div class="text-center p-4">
+                        <div class="predicted-grade">
+                            {{ prediction_result.predicted_grade }}
+                        </div>
+                        
+                        <div class="mb-4">
+                            {% if prediction_result.performance_status == 'Excellent' %}
+                                <span class="badge badge-success badge-lg">
+                                    {{ prediction_result.performance_status }}
+                                </span>
+                                <p class="text-muted-custom mt-2 mb-0">Excellent performance! Keep up the great work.</p>
+                            {% elif prediction_result.performance_status == 'Good' %}
+                                <span class="badge badge-primary badge-lg">
+                                    {{ prediction_result.performance_status }}
+                                </span>
+                                <p class="text-muted-custom mt-2 mb-0">Good performance! Aim for more improvement.</p>
+                            {% elif prediction_result.performance_status == 'Fair' %}
+                                <span class="badge badge-warning badge-lg">
+                                    {{ prediction_result.performance_status }}
+                                </span>
+                                <p class="text-muted-custom mt-2 mb-0">Fair performance. Some improvement needed.</p>
+                            {% else %}
+                                <span class="badge badge-danger badge-lg">
+                                    {{ prediction_result.performance_status }}
+                                </span>
+                                <p class="text-muted-custom mt-2 mb-0">Improvement needed. Seek additional help.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="divider"></div>
+                        
+                        <div class="row text-center mt-3">
+                            <div class="col-6 mb-3">
+                                <small class="text-muted-custom">Attendance</small>
+                                <div class="fs-5 fw-semibold">{{ prediction_result.attendance|floatformat:1 }}%</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <small class="text-muted-custom">Quiz Avg</small>
+                                <div class="fs-5 fw-semibold">{{ prediction_result.quiz_score|floatformat:1 }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted-custom">Assignment Avg</small>
+                                <div class="fs-5 fw-semibold">{{ prediction_result.assignment_score|floatformat:1 }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted-custom">Midterm</small>
+                                <div class="fs-5 fw-semibold">{{ prediction_result.midterm_exam|floatformat:1 }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-center py-5">
+                        <i class="fas fa-wand-magic-sparkles icon-4rem text-primary-custom opacity-50 mb-3"></i>
+                        <h5 class="text-muted-custom">No prediction yet</h5>
+                        <p class="text-muted-custom">Enter student scores and click "Generate Prediction" to see the result here.</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const attendanceInput = document.getElementById('id_attendance');
+    const quizInput = document.getElementById('id_quiz_score');
+    const assignmentInput = document.getElementById('id_assignment_score');
+    const midtermInput = document.getElementById('id_midterm_exam');
+    
+    // Update progress bars
+    function updateProgressBars() {
+        if (attendanceInput.value) {
+            const val = Math.min(100, parseFloat(attendanceInput.value));
+            document.getElementById('attendanceProgressBar').style.width = val + '%';
+            document.getElementById('attendanceValue').textContent = val.toFixed(0) + '%';
+        }
+        if (quizInput.value) {
+            const val = Math.min(100, parseFloat(quizInput.value));
+            document.getElementById('quizProgressBar').style.width = val + '%';
+            document.getElementById('quizValue').textContent = val.toFixed(0) + '%';
+        }
+        if (assignmentInput.value) {
+            const val = Math.min(100, parseFloat(assignmentInput.value));
+            document.getElementById('assignmentProgressBar').style.width = val + '%';
+            document.getElementById('assignmentValue').textContent = val.toFixed(0) + '%';
+        }
+        if (midtermInput.value) {
+            const val = Math.min(100, parseFloat(midtermInput.value));
+            document.getElementById('midtermProgressBar').style.width = val + '%';
+            document.getElementById('midtermValue').textContent = val.toFixed(0) + '%';
+        }
+    }
+    
+    attendanceInput.addEventListener('input', updateProgressBars);
+    quizInput.addEventListener('input', updateProgressBars);
+    assignmentInput.addEventListener('input', updateProgressBars);
+    midtermInput.addEventListener('input', updateProgressBars);
+});
+</script>
+{% endblock %}

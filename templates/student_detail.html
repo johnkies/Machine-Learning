@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.student_name }} - Grade Prediction System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2 page-title">
+            <i class="fas fa-user"></i> {{ student.student_name }}
+        </h1>
+        <p class="text-muted-custom">ID: {{ student.id }}</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'edit_student' student.id %}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Edit
+        </a>
+        <a href="{% url 'delete_student' student.id %}" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Delete
+        </a>
+        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main Info Card -->
+    <div class="col-lg-8">
+        <!-- Prediction Result -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-magic"></i> Prediction Result
+            </div>
+            <div class="card-body">
+                {% if student.predicted_final_grade %}
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h2 class="student-grade">
+                                {{ student.predicted_final_grade|floatformat:1 }}
+                            </h2>
+                            <p class="text-muted-custom mb-0">Predicted Final Grade</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <div>
+                                {% if student.performance_status == 'Excellent' %}
+                                    <i class="fas fa-star icon-4rem text-success"></i>
+                                {% elif student.performance_status == 'Good' %}
+                                    <i class="fas fa-thumbs-up icon-4rem text-primary"></i>
+                                {% elif student.performance_status == 'Fair' %}
+                                    <i class="fas fa-circle icon-4rem text-warning"></i>
+                                {% else %}
+                                    <i class="fas fa-exclamation icon-4rem text-danger"></i>
+                                {% endif %}
+                            </div>
+                            <br>
+                            {% if student.performance_status == 'Excellent' %}
+                                <span class="badge badge-success badge-md">{{ student.performance_status }}</span>
+                            {% elif student.performance_status == 'Good' %}
+                                <span class="badge badge-primary badge-md">{{ student.performance_status }}</span>
+                            {% elif student.performance_status == 'Fair' %}
+                                <span class="badge badge-warning badge-md">{{ student.performance_status }}</span>
+                            {% else %}
+                                <span class="badge badge-danger badge-md">{{ student.performance_status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted-custom">
+                        <i class="fas fa-info-circle"></i> No prediction yet
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Academic Scores -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> Academic Performance
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted-custom">Attendance Percentage</h6>
+                        <div class="summary-value text-primary-custom">
+                            {{ student.attendance|floatformat:1 }}%
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted-custom">Quiz Average Score</h6>
+                        <div class="summary-value text-primary-custom">
+                            {{ student.quiz_score|floatformat:1 }}/100
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted-custom">Assignment Average Score</h6>
+                        <div class="summary-value text-primary-custom">
+                            {{ student.assignment_score|floatformat:1 }}/100
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted-custom">Midterm Exam Score</h6>
+                        <div class="summary-value text-primary-custom">
+                            {{ student.midterm_exam|floatformat:1 }}/100
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Additional Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-file-alt"></i> Additional Information
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>Email:</strong> {{ student.email|default:"Not provided" }}
+                </p>
+                <p class="mb-2">
+                    <strong>Created At:</strong> {{ student.created_at|date:"F d, Y H:i:s" }}
+                </p>
+                <p class="mb-0">
+                    <strong>Last Updated:</strong> {{ student.updated_at|date:"F d, Y H:i:s" }}
+                </p>
+                {% if student.notes %}
+                    <p class="mb-0 mt-3">
+                        <strong>Notes:</strong><br>
+                        <small class="text-muted-custom">{{ student.notes }}</small>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar Info and History -->
+    <div class="col-lg-4">
+        <!-- Quick Stats -->
+        <div class="card mb-4">
+            <div class="card-header info-card-header">
+                <i class="fas fa-layer-group text-primary-custom"></i> Summary
+            </div>
+            <div class="card-body info-card-body">
+                <div class="mb-3">
+                    <small class="text-muted-custom"><strong>Average Score</strong></small>
+                    <div class="summary-value-15 text-primary-custom">
+                        {{ student.attendance|floatformat:0|add:student.quiz_score|add:student.assignment_score|add:student.midterm_exam|divisibleby:4|floatformat:1 }}/100
+                    </div>
+                </div>
+                <hr>
+                <div class="mb-0">
+                    <small class="text-muted-custom"><strong>Performance Category</strong></small>
+                    <div class="mt-2">
+                        {% if student.performance_status == 'Excellent' %}
+                            <span class="badge badge-success w-100 text-center py-2">Excellent (90-100)</span>
+                            <small class="text-muted-custom d-block mt-2">Great performance! Keep up the excellent work.</small>
+                        {% elif student.performance_status == 'Good' %}
+                            <span class="badge badge-primary w-100 text-center py-2">Good (80-89)</span>
+                            <small class="text-muted-custom d-block mt-2">Good performance! Can be improved further.</small>
+                        {% elif student.performance_status == 'Fair' %}
+                            <span class="badge badge-warning w-100 text-center py-2">Fair (70-79)</span>
+                            <small class="text-muted-custom d-block mt-2">Average performance. Needs some improvement.</small>
+                        {% else %}
+                            <span class="badge badge-danger w-100 text-center py-2">Needs Improvement (&lt;70)</span>
+                            <small class="text-muted-custom d-block mt-2">Significant improvement needed. Seek help.</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Prediction History -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-history"></i> Prediction History
+            </div>
+            <div class="card-body p-0">
+                {% if prediction_history %}
+                    <div class="list-group list-group-flush">
+                        {% for prediction in prediction_history|slice:":5" %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ prediction.predicted_grade|floatformat:1 }}</h6>
+                                        <small class="text-muted-custom">
+                                            {{ prediction.model_used }}<br>
+                                            {{ prediction.predicted_at|date:"M d, H:i" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted-custom p-3 mb-0">
+                        No prediction history
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome - Grade Prediction System{% endblock %}
+
+{% block content %}
+<div class="row align-items-center">
+    <div class="col-lg-6">
+        <h1 class="display-4 fw-bold mb-3 page-title">
+            <i class="fas fa-graduation-cap"></i> Grade Prediction System
+        </h1>
+        <p class="lead mb-4">
+            Leverage the power of Machine Learning to predict student grades accurately. 
+            Our intelligent system analyzes academic performance data to provide insights 
+            and help educators make informed decisions.
+        </p>
+        
+        <div class="mb-4">
+            <h4 class="mb-3">✨ Key Features:</h4>
+            <ul class="list-unstyled">
+                <li class="mb-2"><i class="fas fa-check-circle text-secondary-custom"></i> AI-Powered Grade Predictions</li>
+                <li class="mb-2"><i class="fas fa-check-circle text-secondary-custom"></i> Student Performance Analytics</li>
+                <li class="mb-2"><i class="fas fa-check-circle text-secondary-custom"></i> Comprehensive Dashboard</li>
+                <li class="mb-2"><i class="fas fa-check-circle text-secondary-custom"></i> Real-time Predictions</li>
+                <li class="mb-2"><i class="fas fa-check-circle text-secondary-custom"></i> Detailed Student Records</li>
+                <li class="mb-2"><i class="fas fa-check-circle text-secondary-custom"></i> Data Export Capabilities</li>
+            </ul>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card shadow-lg border-0 overflow-hidden">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="hero-svg">
+                <g>
+                    <!-- Simplified illustration -->
+                    <rect x="20" y="30" width="160" height="140" rx="10" fill="rgba(255,255,255,0.1)"/>
+                    <circle cx="100" cy="70" r="25" fill="white" opacity="0.9"/>
+                    <rect x="40" y="110" width="120" height="8" rx="4" fill="white" opacity="0.8"/>
+                    <rect x="40" y="125" width="120" height="8" rx="4" fill="white" opacity="0.8"/>
+                    <rect x="40" y="140" width="120" height="8" rx="4" fill="white" opacity="0.8"/>
+                </g>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="row mt-5">
+    <div class="col-md-3">
+        <div class="stat-card stat-card--indigo">
+            <i class="fas fa-users icon-2rem"></i>
+            <h6 class="mt-2">Registered Students</h6>
+            <div class="value">{{ total_students }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card--green">
+            <i class="fas fa-user-tie icon-2rem"></i>
+            <h6 class="mt-2">Active Users</h6>
+            <div class="value">{{ total_users }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card--amber">
+            <i class="fas fa-brain icon-2rem"></i>
+            <h6 class="mt-2">ML Models</h6>
+            <div class="value">3</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card--red">
+            <i class="fas fa-chart-line icon-2rem"></i>
+            <h6 class="mt-2">Accuracy</h6>
+            <div class="value">92%+</div>
+        </div>
+    </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- How It Works Section -->
+<div class="mt-5">
+    <h2 class="text-center mb-4 page-title">How It Works</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="step-number">1</div>
+                    <h5 class="card-title">Register Account</h5>
+                    <p class="card-text text-muted-custom">
+                        Create your teacher/admin account with secure authentication.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="step-number">2</div>
+                    <h5 class="card-title">Enter Student Data</h5>
+                    <p class="card-text text-muted-custom">
+                        Input student academic performance metrics into the system.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="step-number">3</div>
+                    <h5 class="card-title">Get Predictions</h5>
+                    <p class="card-text text-muted-custom">
+                        Receive AI-powered grade predictions instantly with performance insights.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
